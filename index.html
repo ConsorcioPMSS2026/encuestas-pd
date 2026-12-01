@@ -222,7 +222,7 @@ const BANK={"AUTO":[["C1-01","Corto",1,1,0,3.2,29,16000,1,8,3,1,12,1800,0,0,1800
    Pegue en DEFAULT_URL la URL /exec de la implementación de Apps Script
    (también se puede configurar desde Ajustes, en cada dispositivo).
    ===================================================================== */
-const APP_VERSION = "1.3.0";
+const APP_VERSION = "1.3.1";
 const DEFAULT_URL = "https://script.google.com/macros/s/AKfycbwoPsSvgxFOvos5Z8YCmKp0rQRee_-IGrvN4B3awzrHLwFtncoRqq3AxBJxFwNF4-1owQ/exec";
 
 /* ---------- Almacenamiento local ---------- */
@@ -395,7 +395,6 @@ function fieldsFor(step, d){
     ];
     if(M === "TPC") f.push(
       {t:"h", label:"Características del viaje"},
-      {k:"cuadras_paradero", t:"num", label:"¿Cuántas cuadras camina para llegar al paradero?", unit:"cuadras"},
       {k:"caminata_acceso_min", t:"num", label:"¿Cuántos minutos camina desde el origen hasta el primer paradero?", unit:"min", req:1, help:"Se muestra en las fichas como etapa común a las dos rutas."},
       {k:"espera_min", t:"num", label:"¿Cuánto espera normalmente para abordar el primer bus?", unit:"min", req:1},
       {k:"caminata_egreso_min", t:"num", label:"¿Cuántos minutos camina desde la última bajada hasta el destino?", unit:"min", req:1},
