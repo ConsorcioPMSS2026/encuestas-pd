@@ -215,7 +215,8 @@ small{font-size:.62em;font-weight:600;color:var(--muted);margin-left:3px}
 .tiles.pagos{border-top:1px solid var(--line)}
 .tile{padding:12px 10px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:4px}
 .tile:last-child{border-right:0}
-.tile .tl{font-size:12.5px;line-height:1.3;color:var(--text)}
+.tile .tl{font-size:12.5px;line-height:1.3;color:var(--text);overflow-wrap:anywhere;hyphens:auto}
+.tile .sh{display:none}
 .tile .tv{font-size:20px;font-weight:700;color:var(--ink);margin-top:auto}
 .tile .tv.na{font-size:14px;font-weight:600;color:var(--muted)}
 .tile.tot{background:var(--surface-2)}
@@ -224,13 +225,16 @@ small{font-size:.62em;font-weight:600;color:var(--muted);margin-left:3px}
 .choose .btn i{width:16px;height:16px;border-radius:50%;border:2px solid var(--muted);background:#fff;box-sizing:border-box;flex-shrink:0}
 .choose .btn.sel i{border:5px solid var(--orange)}
 @media (max-width:560px){
-  .tiles{display:block}
-  .tile{flex-direction:row;align-items:center;gap:10px;border-right:0;border-bottom:1px solid var(--line);padding:9px 12px}
-  .tile:last-child{border-bottom:0}
-  .tile .tl{flex:1}
-  .tile .tv{margin-top:0;font-size:17px;white-space:nowrap}
-  .tile.tot .tv{font-size:19px}
-  .tiles.pagos{border-top:2px solid var(--line)}
+  .tiles{grid-template-columns:repeat(auto-fit,minmax(0,1fr));grid-auto-flow:column}
+  .tile{padding:8px 4px;align-items:center;text-align:center;gap:3px}
+  .tile .ic{width:16px;height:16px}
+  .tile .tl{font-size:10.5px;line-height:1.25}
+  .tile .lg{display:none}.tile .sh{display:inline}
+  .tile .tv{font-size:15px;white-space:nowrap;letter-spacing:-.2px}
+  .tile .tv.na{font-size:11px}
+  .tile.tot .tv{font-size:15px}
+  .tile .tv small{font-size:9px;margin-left:1px}
+  .tiles.pagos{border-top:1px solid var(--line)}
   .m-hide{display:none}
   .rt{flex-direction:column}
   .rt-h{width:auto;border-right:0;border-bottom:4px solid var(--orange);flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px 10px}
@@ -275,7 +279,7 @@ const BANK={"TPC":{"pares":{"C1-01":{"cat":1,"perfil":"Corto","bloque":1,"local"
    Pegue en DEFAULT_URL la URL /exec de la implementación de Apps Script
    (también se puede configurar desde Ajustes, en cada dispositivo).
    ===================================================================== */
-const APP_VERSION = "1.4.2";
+const APP_VERSION = "1.4.4";
 const VERSION_FICHAS = "Fichas PD dic-2026 (926 v2)";
 const DEFAULT_URL = "https://script.google.com/macros/s/AKfycbwoPsSvgxFOvos5Z8YCmKp0rQRee_-IGrvN4B3awzrHLwFtncoRqq3AxBJxFwNF4-1owQ/exec";
 
@@ -703,16 +707,12 @@ function vElecIntro(){
     <div class="info ok"><table>
       <tr><td>Módulo</td><td>${esc(MODS[d.modulo].nombre)}</td></tr>
       <tr><td>Perfil de duración</td><td>${ds.perfil} (${tiempoPerfil(d)} min)</td></tr>
-      <tr><td>Escenarios</td><td>${ds.perfil[0]}${ds.bloque}-01 a ${ds.perfil[0]}${ds.bloque}-09</td></tr>
+      <tr><td>Bloque asignado</td><td>Bloque ${ds.bloque} · escenarios ${ds.perfil[0]}${ds.bloque}-01 a ${ds.perfil[0]}${ds.bloque}-09</td></tr>
       <tr><td>Versión de orden y lado</td><td>${ds.version} de ${nv}</td></tr>
       ${d.modulo==="TPC" ? `<tr><td>Viaje de referencia</td><td>${num(d.tiempo_vehiculo_min)} min a bordo · ${money(tarifaRefTPC(d))}</td></tr>` : ""}
     </table></div>
     ${mismatch ? `<div class="info warn" style="margin-top:10px">El tiempo del viaje cambió después de iniciar los casos (perfil actual: ${sug.perfil}). Use «Reiniciar casos» si debe corregirse.</div>`:""}
-    <div class="fld" style="margin-top:16px"><div class="lbl">Bloque asignado</div>
-      <div class="chips">${[1,2].map(b=>`<button type="button" class="chip${ds.bloque===b?" sel":""}" data-bloque="${b}"${started?" disabled":""}>Bloque ${b}</button>`).join("")}</div></div>
-    <div class="fld"><div class="lbl">Versión de orden y lado</div>
-      <div class="chips">${vs.map(v=>`<button type="button" class="chip${ds.version===v?" sel":""}" data-version="${v}"${started?" disabled":""}>Versión ${v}</button>`).join("")}</div>
-      <div class="help" style="margin-top:6px">Se sugieren automáticamente; modifíquelos solo si el protocolo de campo lo exige.</div></div>
+    <div class="help" style="margin-top:8px">El bloque y la versión los asigna el formulario de forma automática y no pueden modificarse.</div>
     ${lista}
     <div class="row">
       ${!started ? `<button class="btn accent" data-act="startF">Iniciar los nueve casos</button>`
@@ -738,8 +738,9 @@ const ico = (k, cls) => `<svg class="${cls||"ic"}" viewBox="0 0 24 24" fill="non
 const BUS_W = '<svg viewBox="0 0 64 30" aria-hidden="true"><rect x="2" y="3" width="58" height="21" rx="5" fill="#FFFFFF"/><rect x="7" y="7" width="9" height="7" rx="1.5" fill="#002E52"/><rect x="19" y="7" width="9" height="7" rx="1.5" fill="#002E52"/><rect x="31" y="7" width="9" height="7" rx="1.5" fill="#002E52"/><rect x="43" y="7" width="12" height="12" rx="1.5" fill="#002E52"/><rect x="2" y="17" width="40" height="3" fill="#EC6608"/><circle cx="15" cy="25" r="4" fill="#002E52" stroke="#FFFFFF" stroke-width="2.5"/><circle cx="47" cy="25" r="4" fill="#002E52" stroke="#FFFFFF" stroke-width="2.5"/></svg>';
 const TRANSF = '<span class="tr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#EC6608" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h13l-3-3"/><path d="M19 16H6l3 3"/></svg></span>';
 const minv = v => `${v}<small>min</small>`;
-const tileTot = (icon, lbl, val) => `<div class="tile tot">${ico(icon)}<span class="tl">${esc(lbl)}</span><span class="tv">${val}</span></div>`;
-const tile = (icon, lbl, val, muted) => `<div class="tile">${ico(icon)}<span class="tl">${esc(lbl)}</span><span class="tv${muted?" na":""}">${val}</span></div>`;
+const lbl2 = l => { const p = String(l).split("|"); return p.length > 1 ? `<span class="lg">${esc(p[0])}</span><span class="sh">${esc(p[1])}</span>` : esc(p[0]); };
+const tileTot = (icon, lbl, val) => `<div class="tile tot">${ico(icon)}<span class="tl">${lbl2(lbl)}</span><span class="tv">${val}</span></div>`;
+const tile = (icon, lbl, val, muted) => `<div class="tile">${ico(icon)}<span class="tl">${lbl2(lbl)}</span><span class="tv${muted?" na":""}">${val}</span></div>`;
 
 function bandaRutaTPC(L, r){
   const dir = r.cambios === 0;
@@ -748,11 +749,11 @@ function bandaRutaTPC(L, r){
   return `<div class="rt${S.rec.elecciones[S.ficha].respuesta===L?" sel":""}">
     <div class="rt-h"><b>Ruta ${L}</b><span class="pl">${dir ? "Sin cambio de bus" : r.cambios===1 ? "1 cambio de bus" : r.cambios+" cambios de bus"}</span>${ilus}</div>
     <div class="rt-b"><div class="tiles t5">
-      ${tile("bus", dir ? "A bordo del bus" : "A bordo de los buses", minv(r.bordo))}
+      ${tile("bus", dir ? "A bordo del bus|A bordo" : "A bordo de los buses|A bordo", minv(r.bordo))}
       ${tile("camina", "Caminata al cambiar", dir ? "No aplica" : minv(r.caminata), dir)}
-      ${tile("reloj", "Espera promedio al cambiar", dir ? "No aplica" : minv(r.espera), dir)}
+      ${tile("reloj", "Espera promedio al cambiar|Espera al cambiar", dir ? "No aplica" : minv(r.espera), dir)}
       ${tileTot("reloj", "Tiempo total promedio", minv(r.total))}
-      ${tileTot("moneda", "Pago total por la ida", money(r.pago))}
+      ${tileTot("moneda", "Pago total por la ida|Pago total", money(r.pago))}
     </div></div></div>`;
 }
 function bandaPrivada(L, e, mod){
@@ -763,20 +764,20 @@ function bandaPrivada(L, e, mod){
   const busca = esBus ? 0 : e.modo_busca_min, espBus = esBus ? e.tp_espera_min : 0;
   const pagoModo = esBus ? 0 : e.pago_modo_cop, peaje = esBus ? 0 : e.peaje_cop, parq = esBus ? 0 : e.parqueo_cop, pasaje = esBus ? e.tp_tarifa_cop : 0;
   const verPeaje = mod === "AUTO" || e.peaje_cop > 0, verParq = mod !== "TAXI";
-  const pagos = [tile("moneda", mod==="TAXI" ? "Tarifa del taxi/app" : "Energía o combustible", money(pagoModo))];
-  if(verPeaje) pagos.push(tile("peaje", "Peajes en este sentido", money(peaje)));
+  const pagos = [tile("moneda", mod==="TAXI" ? "Tarifa del taxi/app|Tarifa" : "Energía o combustible|Combustible", money(pagoModo))];
+  if(verPeaje) pagos.push(tile("peaje", "Peajes en este sentido|Peajes", money(peaje)));
   if(verParq) pagos.push(tile("parqueo", "Parqueo", money(parq)));
-  pagos.push(tile("bus", "Pasaje de la ida", money(pasaje)));
-  pagos.push(tileTot("moneda", "Total que sale de su bolsillo", money(esBus ? e.tp_tarifa_cop : e.modo_total_cop)));
+  pagos.push(tile("bus", "Pasaje de la ida|Pasaje", money(pasaje)));
+  pagos.push(tileTot("moneda", "Total que sale de su bolsillo|Total a pagar", money(esBus ? e.tp_tarifa_cop : e.modo_total_cop)));
   return `<div class="rt${e.respuesta===L?" sel":""}">
     <div class="rt-h"><b>Opción ${L}</b><span class="pl">${nombre}</span><div class="ilus mode">${ico(icono,"big")}</div></div>
     <div class="rt-b">
       <div class="tiles t5">
-        ${tile(esBus ? "bus" : icono, "Dentro del vehículo", minv(bordo))}
-        ${tile("parqueo", mod==="TAXI" ? "Esperando el taxi/app" : "Buscando estacionamiento", minv(busca))}
-        ${tile("camina", "Caminando durante la ida", minv(cam))}
-        ${tile("reloj", "Esperando el bus", minv(espBus))}
-        ${tileTot("reloj", "Tiempo total puerta a puerta", minv(esBus ? e.tp_total_min : e.modo_total_min))}
+        ${tile(esBus ? "bus" : icono, "Dentro del vehículo|A bordo", minv(bordo))}
+        ${tile("parqueo", mod==="TAXI" ? "Esperando el taxi/app|Espera taxi" : "Buscando estacionamiento|Buscar parqueo", minv(busca))}
+        ${tile("camina", "Caminando durante la ida|Caminata", minv(cam))}
+        ${tile("reloj", "Esperando el bus|Espera bus", minv(espBus))}
+        ${tileTot("reloj", "Tiempo total puerta a puerta|Tiempo total", minv(esBus ? e.tp_total_min : e.modo_total_min))}
       </div>
       <div class="tiles t${pagos.length} pagos">${pagos.join("")}</div>
     </div></div>`;
@@ -1055,8 +1056,6 @@ app.addEventListener("click", ev=>{
     t.closest(".lk-row").classList.remove("miss"); saveDraft(); return;
   }
   if(t.dataset.gps){ captureGPS(false); return; }
-  if(t.dataset.bloque){ const ds = S.rec.diseno; ds.bloque = +t.dataset.bloque; ds.version = sugerirVersion(d.modulo, ds.perfil, ds.bloque); ds.regla = "Asignado manualmente"; saveDraft(); render(); return; }
-  if(t.dataset.version){ S.rec.diseno.version = +t.dataset.version; S.rec.diseno.regla = "Asignado manualmente"; saveDraft(); render(); return; }
 
   if(t.dataset.pick){
     const e = S.rec.elecciones[S.ficha];
@@ -1108,7 +1107,7 @@ app.addEventListener("click", ev=>{
     case "finish": finishSurvey(); break;
     case "startF": generarFichas(S.rec); S.ficha = 0; S._omit = false; saveDraft(); go("ficha"); break;
     case "contF": { const i = S.rec.elecciones.findIndex(e=>!e.respuesta && !e.motivo_omision); S.ficha = i<0 ? 0 : i; S._omit = false; go("ficha"); break; }
-    case "redoF": if(confirm("Se borrarán las respuestas de los casos. ¿Continuar?")){ S.rec.elecciones = null; S.rec.diseno = null; saveDraft(); render(); } break;
+    case "redoF": if(confirm("Se borrarán las respuestas de los casos. ¿Continuar?")){ S.rec.elecciones = null; saveDraft(); render(); } break;
     case "omit": S._omit = true; render(); break;
     case "fPrev": S._omit = false; if(S.ficha===0) go("form"); else { S.ficha--; go("ficha"); } break;
     case "fNext": S._omit = false;
