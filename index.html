@@ -275,7 +275,7 @@ const BANK={"TPC":{"pares":{"C1-01":{"cat":1,"perfil":"Corto","bloque":1,"local"
    Pegue en DEFAULT_URL la URL /exec de la implementación de Apps Script
    (también se puede configurar desde Ajustes, en cada dispositivo).
    ===================================================================== */
-const APP_VERSION = "1.4.1";
+const APP_VERSION = "1.4.2";
 const VERSION_FICHAS = "Fichas PD dic-2026 (926 v2)";
 const DEFAULT_URL = "https://script.google.com/macros/s/AKfycbwoPsSvgxFOvos5Z8YCmKp0rQRee_-IGrvN4B3awzrHLwFtncoRqq3AxBJxFwNF4-1owQ/exec";
 
@@ -347,8 +347,8 @@ const isPriv = d => d.modulo && d.modulo !== "TPC";
 const N_CASOS = 9;
 const ROUND = x => (x < 0 ? -1 : 1) * Math.floor(Math.abs(x) + 0.5 + 1e-9);   /* REDONDEAR de Excel */
 
-/* Perfil: corto menos de 15 min; medio de 15 a 30 min inclusive; largo más de 30 min (fichas dic-2026) */
-function perfilDe(min){ min = num(min); if(min == null || min <= 0) return null; return min < 15 ? "Corto" : (min <= 30 ? "Medio" : "Largo"); }
+/* Perfil: corto 15 min o menos; medio más de 15 y hasta 30 min; largo más de 30 min */
+function perfilDe(min){ min = num(min); if(min == null || min <= 0) return null; return min <= 15 ? "Corto" : (min <= 30 ? "Medio" : "Largo"); }
 function tiempoPerfil(d){ return d.modulo === "TPC" ? d.tiempo_vehiculo_min : d.tiempo_viaje_min; }
 function tarifaRefTPC(d){ const c = num(d.costo_viaje); return c > 0 ? c : (d.acepta_tarifas === "S" ? num(d.tarifa_referencia) : null); }
 function filtro(d){
@@ -541,7 +541,7 @@ function fieldsFor(step, d){
 function infoPerfil(d){
   const p = perfilDe(tiempoPerfil(d));
   if(!p) return "El perfil de las fichas se asigna con la duración del viaje.";
-  return "Perfil asignado: <b>"+p+"</b> ("+tiempoPerfil(d)+" min). Corto: menos de 15 min; medio: de 15 a 30 min; largo: más de 30 min.";
+  return "Perfil asignado: <b>"+p+"</b> ("+tiempoPerfil(d)+" min). Corto: 15 min o menos; medio: más de 15 y hasta 30 min; largo: más de 30 min.";
 }
 
 /* ---------- Estado de la aplicación ---------- */
