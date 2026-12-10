@@ -279,7 +279,7 @@ const BANK={"TPC":{"pares":{"C1-01":{"cat":1,"perfil":"Corto","bloque":1,"local"
    Pegue en DEFAULT_URL la URL /exec de la implementación de Apps Script
    (también se puede configurar desde Ajustes, en cada dispositivo).
    ===================================================================== */
-const APP_VERSION = "1.4.4";
+const APP_VERSION = "1.4.6";
 const VERSION_FICHAS = "Fichas PD dic-2026 (926 v2)";
 const DEFAULT_URL = "https://script.google.com/macros/s/AKfycbwoPsSvgxFOvos5Z8YCmKp0rQRee_-IGrvN4B3awzrHLwFtncoRqq3AxBJxFwNF4-1owQ/exec";
 
@@ -485,15 +485,9 @@ function fieldsFor(step, d){
       {t:"h", label:"Origen"},
       {k:"origen_municipio", t:"chips", label:"Ciudad / municipio de origen", req:1, opts:MUN},
       {k:"origen_municipio_otro", t:"text", label:"¿Cuál?", show:d=>d.origen_municipio==="Otro"},
-      {k:"origen_vereda", t:"text", label:"Vereda o barrio"},
-      {k:"origen_direccion", t:"text", label:"Dirección", help:"Referencia general; evite la dirección exacta de la vivienda."},
-      {k:"origen_hito", t:"text", label:"Hito"},
       {t:"h", label:"Destino"},
       {k:"destino_municipio", t:"chips", label:"Ciudad / municipio de destino", req:1, opts:MUN},
-      {k:"destino_municipio_otro", t:"text", label:"¿Cuál?", show:d=>d.destino_municipio==="Otro"},
-      {k:"destino_vereda", t:"text", label:"Vereda o barrio"},
-      {k:"destino_direccion", t:"text", label:"Dirección", help:"Referencia general."},
-      {k:"destino_hito", t:"text", label:"Hito"}
+      {k:"destino_municipio_otro", t:"text", label:"¿Cuál?", show:d=>d.destino_municipio==="Otro"}
     ];
     if(M === "TPC") f.push(
       {t:"h", label:"Características del viaje"},
